@@ -352,7 +352,21 @@ td.celAcess{color:#f0c419;font-weight:600}
 @media (prefers-reduced-motion:reduce){#abertura{transition:none}#abertura .abC i{animation:none;width:100%;opacity:.6}}
 @media print{#abertura{display:none!important}label:has(#chkNE){display:none!important}}
 </style>
-<style id="demoEstilo">.dbSecao{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+<style id="demoEstilo">@keyframes dbCresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dbVarre{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:0}}
+@keyframes dbSobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dbGira{from{transform:rotate(-25deg) scale(.85);opacity:.2}to{transform:none;opacity:1}}
+.dbBar{transform-origin:left center;animation:dbCresce 1s cubic-bezier(.2,.8,.2,1) both}
+.dbVarre{animation:dbVarre 1.2s cubic-bezier(.4,0,.2,1) both}
+.dbPzSvg{animation:dbGira 1.2s cubic-bezier(.2,.8,.2,1) both;transform-origin:center}
+.dbLg{animation:dbSobe .5s ease both}
+#v-dash .card,#v-dash .kpi{animation:dbSobe .5s ease both}
+#v-dash .dbPizzas .card:nth-child(2),#v-dash .kpi:nth-child(2){animation-delay:.06s}
+#v-dash .dbPizzas .card:nth-child(3),#v-dash .kpi:nth-child(3){animation-delay:.12s}
+#v-dash .dbPizzas .card:nth-child(4),#v-dash .kpi:nth-child(4){animation-delay:.18s}
+#v-dash .kpi:nth-child(5){animation-delay:.24s}
+@media(prefers-reduced-motion:reduce){#v-dash *{animation:none!important}}
+.dbSecao{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
 .dbPizzas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .dbPizzas .card{margin:0}
 .dbPzCorpo{display:flex;align-items:center;gap:12px}
@@ -380,7 +394,7 @@ td.celAcess{color:#f0c419;font-weight:600}
 .dbLin{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;align-items:center;gap:10px;font-size:12.5px}
 .dbRot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
 .dbTrilho{height:12px;background:var(--card2);border-radius:6px;overflow:hidden}
-.dbBar{display:block;height:100%;border-radius:6px;transition:width .4s}
+.dbBar{display:block;height:100%;border-radius:6px}
 .dbVal{font-size:12.5px;min-width:44px;text-align:right}
 .dbPri{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff}
 #v-dash .kpi b{font-size:21px}
@@ -6988,13 +7002,31 @@ function relAcSem(){
 /* ===================== DASHBOARD =====================
    Lê os mesmos dados do sistema (bens, ocorrências, vistorias) e segue
    o seletor EMPRESA do topo: TODAS = geral + comparativo; uma empresa = só ela. */
+/* ---------- animação: barras crescem, pizzas se desenham, números contam ---------- */
+function dbRc(v){return v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':v>=1e3?'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':'R$ '+dinheiro(v);}
+function dbRp(v){return v>=1e6?(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?Math.round(v/1e3)+' mil':String(Math.round(v));}
+const DB_FMT={n:v=>String(Math.round(v)),rc:dbRc,rp:dbRp,r:v=>'R$ '+dinheiro(v)};
+let dbSeq=0;
+function dashAnima(){
+  const quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els=[...document.querySelectorAll('#dashArea [data-alvo]')];
+  if(quieto||!els.length)return;
+  const t0=performance.now(), dur=1100, ease=t=>1-Math.pow(1-t,3);
+  els.forEach(e=>{e._f=DB_FMT[e.dataset.fk]||DB_FMT.n; e._v=Number(e.dataset.alvo)||0; e._fim=e.textContent; e.textContent=e._f(0);});
+  const passo=now=>{
+    const t=Math.min(1,(now-t0)/dur), k=ease(t);
+    els.forEach(e=>{ e.textContent = t<1 ? e._f(e._v*k) : e._fim; });
+    if(t<1)requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
 function dashBarras(itens,fmt,cor){
   itens=itens.filter(i=>i.v>0);
   if(!itens.length)return '<div class="mut" style="padding:8px 0">Sem dados.</div>';
   const mx=Math.max(...itens.map(i=>i.v));
-  return '<div class="dbBarras">'+itens.map(i=>
+  return '<div class="dbBarras">'+itens.map((i,k)=>
     `<div class="dbLin"><span class="dbRot" title="${esc(i.r)}">${esc(i.r)}</span>`+
-    `<span class="dbTrilho"><span class="dbBar" style="width:${Math.max(3,i.v/mx*100).toFixed(1)}%;background:${i.c||cor||'var(--acc)'}"></span></span>`+
+    `<span class="dbTrilho"><span class="dbBar" style="width:${Math.max(3,i.v/mx*100).toFixed(1)}%;background:${i.c||cor||'var(--acc)'};animation-delay:${(k*0.06).toFixed(2)}s"></span></span>`+
     `<b class="dbVal">${fmt?fmt(i.v):i.v}</b></div>`).join('')+'</div>';
 }
 
@@ -7007,7 +7039,7 @@ function dashPizza(titulo,itens,fmt,centroRot){
   const tot=itens.reduce((a,i)=>a+i.v,0);
   const F=fmt||(v=>String(v));
   if(!tot)return `<div class="card dbCard dbPz"><h2>${titulo}</h2><div class="mut">Sem dados.</div></div>`;
-  const R=60,r=36,cx=70,cy=70; let ang=-Math.PI/2, fat='';
+  const R=60,r=36,cx=70,cy=70; let ang=-Math.PI/2, fat=''; const mid='dbm'+(++dbSeq), C=(2*Math.PI*(R+r)/2).toFixed(1);
   itens.forEach((i,k)=>{
     i.c=i.c||DB_CORES[k%DB_CORES.length];
     const a=i.v/tot*2*Math.PI;
@@ -7017,9 +7049,9 @@ function dashPizza(titulo,itens,fmt,centroRot){
     fat+=`<path d="M${x1} ${y1}A${R} ${R} 0 ${g} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${g} 0 ${x4} ${y4}Z" fill="${i.c}" stroke="var(--card)" stroke-width="1.5"><title>${esc(i.r)}: ${F(i.v)} (${(i.v/tot*100).toFixed(1).replace('.',',')}%)</title></path>`;
     ang=a2;
   });
-  const cen=`<text x="${cx}" y="${cy-2}" text-anchor="middle" class="dbPzN" style="font-size:${String(F(tot)).length>5?13:17}px">${F(tot)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" class="dbPzR">${centroRot||'total'}</text>`;
-  const leg=itens.map(i=>`<div class="dbLg"><i style="background:${i.c}"></i><span title="${esc(i.r)}">${esc(i.r)}</span><b>${(i.v/tot*100).toFixed(0)}%</b></div>`).join('');
-  return `<div class="card dbCard dbPz"><h2>${titulo}</h2><div class="dbPzCorpo"><svg viewBox="0 0 140 140" class="dbPzSvg">${fat}${cen}</svg><div class="dbLgs">${leg}</div></div></div>`;
+  const cen=`<text x="${cx}" y="${cy-2}" text-anchor="middle" class="dbPzN" style="font-size:${String(F(tot)).length>5?13:17}px" data-alvo="${tot}" data-fk="${fmt===dbRp?'rp':'n'}">${F(tot)}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" class="dbPzR">${centroRot||'total'}</text>`;
+  const leg=itens.map((i,k)=>`<div class="dbLg" style="animation-delay:${(0.35+k*0.07).toFixed(2)}s"><i style="background:${i.c}"></i><span title="${esc(i.r)}">${esc(i.r)}</span><b>${(i.v/tot*100).toFixed(0)}%</b></div>`).join('');
+  return `<div class="card dbCard dbPz"><h2>${titulo}</h2><div class="dbPzCorpo"><svg viewBox="0 0 140 140" class="dbPzSvg"><defs><mask id="${mid}"><circle class="dbVarre" cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="#fff" stroke-width="${R-r+6}" stroke-dasharray="${C} ${C}" style="--c:${C}" transform="rotate(-90 ${cx} ${cy})"/></mask></defs><g mask="url(#${mid})">${fat}</g>${cen}</svg><div class="dbLgs">${leg}</div></div></div>`;
 }
 function dashDesenha(){
   const el=document.getElementById('dashArea'); if(!el)return;
@@ -7033,9 +7065,8 @@ function dashDesenha(){
   const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   const vis30=(vist||[]).filter(v=>cods.has(v.cod)&&String(v.data||'')>=d30);
   const valorTot=lista.reduce((a,b)=>a+vBem(b),0);
-  const R=v=>'R$ '+dinheiro(v);
-  const Rc=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':v>=1e3?'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':R(v);
-  const K=(cl,rot,val,sub)=>`<div class="kpi ${cl}" style="cursor:default"><span>${rot}</span><b>${val}</b>${sub?`<div class="mut" style="font-size:11px">${sub}</div>`:''}</div>`;
+  const R=DB_FMT.r, Rc=dbRc;
+  const K=(cl,rot,val,sub,alvo,fk)=>`<div class="kpi ${cl}" style="cursor:default"><span>${rot}</span><b data-alvo="${alvo===undefined?val:alvo}" data-fk="${fk||'n'}">${val}</b>${sub?`<div class="mut" style="font-size:11px">${sub}</div>`:''}</div>`;
   const titulo=EMP?(EMPRESAS[EMP]?EMPRESAS[EMP].nome:EMP):'Todas as empresas';
 
   const porCat=CATS.map(c=>({r:c,v:un(princ.filter(b=>b.cat===c))}));
@@ -7059,7 +7090,7 @@ function dashDesenha(){
   const porPri=PRIOR.slice().reverse().map(p=>({r:p,c:corPri[p],v:abertas.filter(o=>o.pri===p).length}));
   const tipos={}; oc.forEach(o=>{tipos[o.tipo||'Outro']=(tipos[o.tipo||'Outro']||0)+1;});
   const porTipo=Object.entries(tipos).sort((a,b)=>b[1]-a[1]).map(([r,v])=>({r,v}));
-  const Rp=v=>v>=1e6?(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?Math.round(v/1e3)+' mil':String(Math.round(v));
+  const Rp=dbRp;
   let pz2,pz3;
   if(!EMP){
     const todos=bens.filter(b=>visivel(b)&&emOper(b)), emps=Object.keys(EMPRESAS);
@@ -7082,7 +7113,7 @@ function dashDesenha(){
     <div class="kpis">
       ${K('','Bens principais',un(princ))}
       ${K('info','Acessórios',lista.reduce((a,b)=>a+nAc(b),0))}
-      ${K('ok','Valor do patrimônio',Rc(valorTot),R(valorTot))}
+      ${K('ok','Valor do patrimônio',Rc(valorTot),R(valorTot),valorTot,'rc')}
       ${K('warn','Ocorrências abertas',abertas.length,oc.length+' no total')}
       ${K('','Vistorias (30 dias)',vis30.length)}
     </div>
@@ -7098,6 +7129,7 @@ function dashDesenha(){
         ultAb.map(o=>`<tr><td><b>${esc(o.cod)}</b></td><td>${esc(o.tipo||'')}</td><td><span class="dbPri" style="background:${corPri[o.pri]||'var(--line)'}">${esc(o.pri||'')}</span></td><td>${esc(br(o.data)||o.data||'')}</td><td>${esc(o.resp||'')}</td></tr>`).join('')+
         '</tbody></table></div>':'<div class="mut">Nenhuma ocorrência aberta.</div>'}</div>
     </div>`;
+  dashAnima();
 }
 document.querySelector('.tabs > button[data-v="dash"]').addEventListener('click',dashDesenha);
 (function(){ const t=tudo; tudo=function(){ const r=t.apply(this,arguments); try{dashDesenha();}catch(e){} return r; }; })();

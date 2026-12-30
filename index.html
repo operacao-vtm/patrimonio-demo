@@ -352,7 +352,25 @@ td.celAcess{color:#f0c419;font-weight:600}
 @media (prefers-reduced-motion:reduce){#abertura{transition:none}#abertura .abC i{animation:none;width:100%;opacity:.6}}
 @media print{#abertura{display:none!important}label:has(#chkNE){display:none!important}}
 </style>
-<style id="demoEstilo">#abertura{display:none!important}label:has(#chkNE){display:none!important}.logo-vtm{display:none!important}#semFotos,#avisoFotos{display:none!important}
+<style id="demoEstilo">.dbTopo{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 0 12px}
+.dbTit{font-size:18px;font-weight:800;letter-spacing:.3px}
+.dbGrade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dbGrade .card{margin:0}
+.dbGrade>*{min-width:0}
+#v-dash .wrap{overflow-x:auto}
+#v-dash .wrap table{min-width:0!important;width:100%}
+.dbLargo{grid-column:1/-1}
+.dbSub{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:10px 0 4px}
+.dbBarras{display:flex;flex-direction:column;gap:7px}
+.dbLin{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;align-items:center;gap:10px;font-size:12.5px}
+.dbRot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.dbTrilho{height:12px;background:var(--card2);border-radius:6px;overflow:hidden}
+.dbBar{display:block;height:100%;border-radius:6px;transition:width .4s}
+.dbVal{font-size:12.5px;min-width:44px;text-align:right}
+.dbPri{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff}
+#v-dash .kpi b{font-size:21px}
+@media(max-width:720px){.dbGrade{grid-template-columns:1fr}.dbLin{grid-template-columns:minmax(80px,38%) 1fr auto;gap:7px}#v-dash .kpis{grid-template-columns:repeat(2,1fr)}#v-dash table{font-size:12px}#v-dash th,#v-dash td{padding:6px 5px}#v-dash th:nth-child(5),#v-dash td:nth-child(5){display:none}}
+#abertura{display:none!important}label:has(#chkNE){display:none!important}.logo-vtm{display:none!important}#semFotos,#avisoFotos{display:none!important}
 .demoBt{display:block;width:100%;margin:10px 0;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt,#fff);font-weight:800;font-size:15px;cursor:pointer;text-align:left}.demoBt span{display:block;font-weight:500;font-size:12px;opacity:.75;margin-top:3px}.demoBt:hover{border-color:var(--acc)}</style>
 <style id="escondeASG">
 /* marca ASG escondida: continua no código, não aparece na tela nem nos relatórios */
@@ -509,6 +527,7 @@ body.modoVisu .seloModo{background:rgba(94,227,154,.12);color:#5ee39a;border:1px
   </div>
   <div class="tabs">
     <button data-v="painel" class="on">Painel</button>
+    <button data-v="dash">Dashboard</button>
     <button data-v="bens">Bens</button>
     <button data-v="ocor" style="display:none">Ocorrências <span class="bdg" id="bdgOc">0</span></button>
     <button data-v="vistoria" style="display:none">Vistoria</button>
@@ -543,6 +562,9 @@ body.modoVisu .seloModo{background:rgba(94,227,154,.12);color:#5ee39a;border:1px
     </div>
   </div>
 </section>
+
+<!-- DASHBOARD -->
+<section id="v-dash" class="view"><div id="dashArea"></div></section>
 
 <!-- BENS -->
 <section id="v-bens" class="view">
@@ -6008,7 +6030,7 @@ async function semear(){
 /* ===================== DEMONSTRAÇÃO =====================
    Sem login e sem banco: os bens abaixo são fictícios e o que se
    altera fica guardado só neste aparelho (no navegador). */
-const DEMO_VER='2';
+const DEMO_VER='3';
 function demoBase(){
   let semente=17;
   const sorte=()=>{ semente=(semente*16807)%2147483647; return semente/2147483647; };
@@ -6040,11 +6062,11 @@ function demoBase(){
   for(let i=1;i<=6;i++){ const t=tv(); novo(Object.assign({cod:'TVINDOOR-'+String(i).padStart(2,'0'),cat:'TV INDOOR',sub:clientes[(i-1)%3],tipo:'TV',
     desc:'TV indoor '+t.dim,serie:serie('SN'),local:clientes[(i-1)%3],end:'',valor:'2.999,00',empresa:'GAMA'},t)); }
   novo({cod:'TELÃO-01',cat:'TELÃO LED',sub:'Shopping Exemplo',tipo:'Telão de LED',desc:'Painel de LED P3 6 x 2 m',marca:'LED EXEMPLO',modelo:'P3-OUT',
-    dim:'6 x 2 m',serie:serie('LD'),local:'Shopping Exemplo - praça central',end:'',valor:'98.000,00',empresa:'ALFA',
-    comp:[{item:'GABINETES DE LED',qtd:12,valor:'72.000,00'},{item:'PROCESSADORA',qtd:1,valor:'8.000,00'},{item:'MONTAGEM',qtd:1,valor:'18.000,00'}]});
+    dim:'6 x 2 m',serie:serie('LD'),local:'Shopping Exemplo - praça central',end:'',valor:'20.000,00',empresa:'ALFA',
+    comp:[{item:'GABINETES DE LED',qtd:12,valor:'5.000,00'},{item:'PROCESSADORA',qtd:1,valor:'8.000,00'},{item:'MONTAGEM',qtd:1,valor:'10.000,00'}]});
   for(let i=1;i<=4;i++){ novo({cod:'PLM-0'+i,cat:'PLM',sub:i<4?'Em operação':'Sem localização definida',tipo:'Painel de LED móvel',desc:'Painel de LED em reboque',
-    marca:'LED EXEMPLO',modelo:'MOVEL-3',dim:'3 x 2 m',serie:serie('PL'),local:i<4?'Evento / via pública':'Pátio',end:'',valor:'45.000,00',empresa:'BETA',
-    comp:[{item:'PAINEL DE LED',qtd:1,valor:'30.000,00'},{item:'BATERIAS',qtd:4,valor:'6.000,00'},{item:'REBOQUE',qtd:1,valor:'9.000,00'}]}); }
+    marca:'LED EXEMPLO',modelo:'MOVEL-3',dim:'3 x 2 m',serie:serie('PL'),local:i<4?'Evento / via pública':'Pátio',end:'',valor:'30.000,00',empresa:'BETA',
+    comp:[{item:'BATERIAS',qtd:4,valor:'1.500,00'},{item:'REBOQUE',qtd:1,valor:'9.000,00'}]}); }
   for(let i=1;i<=5;i++){ novo({cod:'PMV-0'+i,cat:'PMV',sub:i===5?'Em oficina':'Instalado em via pública',tipo:'Painel de mensagem variável',desc:'Painel de mensagem variável',
     marca:'PMV EXEMPLO',modelo:'PMV-2000',dim:'2 x 1 m',serie:serie('PM'),local:i===5?'Oficina':'Avenida Exemplo, '+(100*i),end:'',valor:'38.000,00',empresa:'BETA'}); }
   for(let i=1;i<=4;i++){ novo({cod:'CAM-0'+i,cat:'CÂMERAS',sub:'',tipo:'Câmera IP',desc:'Câmera de segurança',marca:'CAM EXEMPLO',modelo:'IP-2MP',dim:'',
@@ -6946,6 +6968,85 @@ function relAcSem(){
         const t=$('mTit'); if(t&&!/somente leitura/.test(t.textContent))t.textContent+=' · somente leitura'; },0);
       return r; }; }
 })();
+</script>
+<script>
+/* ===================== DASHBOARD =====================
+   Lê os mesmos dados do sistema (bens, ocorrências, vistorias) e segue
+   o seletor EMPRESA do topo: TODAS = geral + comparativo; uma empresa = só ela. */
+function dashBarras(itens,fmt,cor){
+  itens=itens.filter(i=>i.v>0);
+  if(!itens.length)return '<div class="mut" style="padding:8px 0">Sem dados.</div>';
+  const mx=Math.max(...itens.map(i=>i.v));
+  return '<div class="dbBarras">'+itens.map(i=>
+    `<div class="dbLin"><span class="dbRot" title="${esc(i.r)}">${esc(i.r)}</span>`+
+    `<span class="dbTrilho"><span class="dbBar" style="width:${Math.max(3,i.v/mx*100).toFixed(1)}%;background:${i.c||cor||'var(--acc)'}"></span></span>`+
+    `<b class="dbVal">${fmt?fmt(i.v):i.v}</b></div>`).join('')+'</div>';
+}
+function dashDesenha(){
+  const el=document.getElementById('dashArea'); if(!el)return;
+  const lista=bens.filter(b=>empOk(b)&&emOper(b));
+  const princ=lista.filter(b=>(b.pos||'PRINCIPAL')==='PRINCIPAL');
+  const vBem=b=>valTotal(b);   /* mesma regra do sistema: valor + acessórios + composição */
+  const nAc=b=>(b.acess||[]).reduce((a,x)=>a+(Number(x.qtd)||1),0);
+  const cods=new Set(lista.map(b=>b.cod));
+  const oc=(ocor||[]).filter(o=>cods.has(o.cod));
+  const abertas=oc.filter(o=>o.sit!=='FECHADA');
+  const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const vis30=(vist||[]).filter(v=>cods.has(v.cod)&&String(v.data||'')>=d30);
+  const valorTot=lista.reduce((a,b)=>a+vBem(b),0);
+  const R=v=>'R$ '+dinheiro(v);
+  const Rc=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':v>=1e3?'R$ '+(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':R(v);
+  const K=(cl,rot,val,sub)=>`<div class="kpi ${cl}" style="cursor:default"><span>${rot}</span><b>${val}</b>${sub?`<div class="mut" style="font-size:11px">${sub}</div>`:''}</div>`;
+  const titulo=EMP?(EMPRESAS[EMP]?EMPRESAS[EMP].nome:EMP):'Todas as empresas';
+
+  const porCat=CATS.map(c=>({r:c,v:un(princ.filter(b=>b.cat===c))}));
+  const valCat=CATS.map(c=>({r:c,v:lista.filter(b=>b.cat===c).reduce((a,b)=>a+vBem(b),0)}));
+  let blocoComp;
+  if(!EMP){
+    const emps=Object.keys(EMPRESAS);
+    const todos=bens.filter(b=>visivel(b)&&emOper(b));
+    const cores=['#19c2a8','#5aa7e0','#e8a13a','#d9538f','#9b7be0'];
+    blocoComp=`<div class="card dbCard"><h2>Comparativo entre empresas</h2>
+      <div class="dbSub">Bens principais</div>${dashBarras(emps.map((e,i)=>({r:e,c:cores[i%5],v:un(todos.filter(b=>b.empresa===e&&(b.pos||'PRINCIPAL')==='PRINCIPAL'))})))}
+      <div class="dbSub">Valor do patrimônio</div>${dashBarras(emps.map((e,i)=>({r:e,c:cores[i%5],v:todos.filter(b=>b.empresa===e).reduce((a,b)=>a+vBem(b),0)})),Rc)}
+      <div class="dbSub">Ocorrências abertas</div>${dashBarras(emps.map((e,i)=>{const cs=new Set(todos.filter(b=>b.empresa===e).map(b=>b.cod));return {r:e,c:cores[i%5],v:(ocor||[]).filter(o=>o.sit!=='FECHADA'&&cs.has(o.cod)).length};}))}
+    </div>`;
+  }else{
+    const subs={}; princ.forEach(b=>{const k=b.sub||'Sem localização';subs[k]=(subs[k]||0)+(parseInt(b.qtd)||1);});
+    const top=Object.entries(subs).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([r,v])=>({r,v}));
+    blocoComp=`<div class="card dbCard"><h2>Bens por localização</h2>${dashBarras(top,null,'#5aa7e0')}</div>`;
+  }
+  const corPri={'URGENTE':'#c0392b','ALTA':'#e05c5c','MÉDIA':'#e8a13a','BAIXA':'#5aa7e0'};
+  const porPri=PRIOR.slice().reverse().map(p=>({r:p,c:corPri[p],v:abertas.filter(o=>o.pri===p).length}));
+  const tipos={}; oc.forEach(o=>{tipos[o.tipo||'Outro']=(tipos[o.tipo||'Outro']||0)+1;});
+  const porTipo=Object.entries(tipos).sort((a,b)=>b[1]-a[1]).map(([r,v])=>({r,v}));
+  const ultAb=abertas.slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,6);
+
+  el.innerHTML=
+   `<div class="dbTopo"><div><div class="dbTit">${esc(titulo)}</div>
+      <div class="mut" style="font-size:12px">Atualizado automaticamente com os dados do sistema · use o seletor EMPRESA acima para trocar a visão</div></div></div>
+    <div class="kpis">
+      ${K('','Bens principais',un(princ))}
+      ${K('info','Acessórios',lista.reduce((a,b)=>a+nAc(b),0))}
+      ${K('ok','Valor do patrimônio',Rc(valorTot),R(valorTot))}
+      ${K('warn','Ocorrências abertas',abertas.length,oc.length+' no total')}
+      ${K('','Vistorias (30 dias)',vis30.length)}
+    </div>
+    <div class="dbGrade">
+      <div class="card dbCard"><h2>Bens por categoria</h2>${dashBarras(porCat)}</div>
+      <div class="card dbCard"><h2>Valor por categoria</h2>${dashBarras(valCat,Rc,'#2fa866')}</div>
+      ${blocoComp}
+      <div class="card dbCard"><h2>Ocorrências abertas por prioridade</h2>${dashBarras(porPri)}
+        <div class="dbSub" style="margin-top:14px">Ocorrências por tipo (abertas e fechadas)</div>${dashBarras(porTipo,null,'#9b7be0')}</div>
+      <div class="card dbCard dbLargo"><h2>Últimas ocorrências abertas</h2>${ultAb.length?
+        `<div class="wrap" style="max-height:none"><table><thead><tr><th>Bem</th><th>Tipo</th><th>Prioridade</th><th>Aberta em</th><th>Responsável</th></tr></thead><tbody>`+
+        ultAb.map(o=>`<tr><td><b>${esc(o.cod)}</b></td><td>${esc(o.tipo||'')}</td><td><span class="dbPri" style="background:${corPri[o.pri]||'var(--line)'}">${esc(o.pri||'')}</span></td><td>${esc(br(o.data)||o.data||'')}</td><td>${esc(o.resp||'')}</td></tr>`).join('')+
+        '</tbody></table></div>':'<div class="mut">Nenhuma ocorrência aberta.</div>'}</div>
+    </div>`;
+}
+document.querySelector('.tabs > button[data-v="dash"]').addEventListener('click',dashDesenha);
+(function(){ const t=tudo; tudo=function(){ const r=t.apply(this,arguments); try{dashDesenha();}catch(e){} return r; }; })();
+dashDesenha();
 </script>
 </body>
 </html>
